@@ -47,7 +47,7 @@ class Container(_CustomDict):  # type: ignore[type-arg]
 
     @property
     def body(self) -> list[tuple[Key | None, Item]]:
-        return self._body
+        pass
 
     def unwrap(self) -> dict[str, Any]:
         """Returns as pure python object (ppo)"""
@@ -411,49 +411,7 @@ class Container(_CustomDict):  # type: ignore[type-arg]
     def _insert_after(
         self, key: Key | str, other_key: Key | str, item: Any
     ) -> Container:
-        if key is None:
-            raise ValueError("Key cannot be null in insert_after()")
-
-        if key not in self:
-            raise NonExistentKey(key)
-
-        if not isinstance(key, Key):
-            key = SingleKey(key)
-
-        if not isinstance(other_key, Key):
-            other_key = SingleKey(other_key)
-
-        item = _item(item)
-
-        idx = self._map[key]
-        # Insert after the max index if there are many.
-        if isinstance(idx, tuple):
-            idx = max(idx)
-        current_item = self._body[idx][1]
-        if "\n" not in current_item.trivia.trail:
-            current_item.trivia.trail += "\n"
-
-        # Increment indices after the current index
-        for k, v in self._map.items():
-            if isinstance(v, tuple):
-                new_indices = []
-                for v_ in v:
-                    if v_ > idx:
-                        v_ = v_ + 1
-
-                    new_indices.append(v_)
-
-                self._map[k] = tuple(new_indices)
-            elif v > idx:
-                self._map[k] = v + 1
-
-        self._map[other_key] = idx + 1
-        self._body.insert(idx + 1, (other_key, item))
-
-        if key is not None:
-            dict.__setitem__(self, other_key.key, item.value)
-
-        return self
+        pass
 
     def _insert_at(self, idx: int, key: Key | str, item: Any) -> Container:
         if idx > len(self._body) - 1:
@@ -725,9 +683,7 @@ class Container(_CustomDict):  # type: ignore[type-arg]
         self.remove(key)
 
     def setdefault(self, key: Key | str, default: Any = None) -> Any:
-        if key not in self:
-            self[key] = default
-        return self[key]
+        pass
 
     def _replace(self, key: Key | str, new_key: Key | str, value: Item) -> None:
         if not isinstance(key, Key):
@@ -1002,9 +958,7 @@ class OutOfOrderTableProxy(_CustomDict):  # type: ignore[type-arg]
         return dict.__len__(self)
 
     def setdefault(self, key: Key | str, default: Any = None) -> Any:
-        if key not in self:
-            self[key] = default
-        return self[key]
+        pass
 
 
 def ends_with_whitespace(it: Any) -> bool:
@@ -1017,18 +971,4 @@ def ends_with_whitespace(it: Any) -> bool:
 
 
 def _equal_with_nan(left: Any, right: Any) -> bool:
-    if isinstance(left, dict) and isinstance(right, dict):
-        if left.keys() != right.keys():
-            return False
-        return all(_equal_with_nan(left[k], right[k]) for k in left)
-
-    if isinstance(left, list) and isinstance(right, list):
-        if len(left) != len(right):
-            return False
-        return all(_equal_with_nan(l, r) for l, r in zip(left, right))  # noqa: B905, E741
-
-    if isinstance(left, float) and isinstance(right, float):
-        if math.isnan(left) and math.isnan(right):
-            return True
-
-    return bool(left == right)
+    pass

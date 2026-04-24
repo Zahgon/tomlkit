@@ -25,11 +25,11 @@ class ParseError(ValueError, TOMLKitError):
 
     @property
     def line(self) -> int:
-        return self._line
+        pass
 
     @property
     def col(self) -> int:
-        return self._col
+        pass
 
 
 class MixedArrayTypesError(ParseError):

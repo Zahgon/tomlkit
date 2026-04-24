@@ -254,36 +254,22 @@ class StringType(Enum):
     @property
     def escaped_sequences(self) -> Collection[str]:
         # https://toml.io/en/v1.0.0#string
-        escaped_in_basic = CONTROL_CHARS | {"\\"}
-        allowed_in_multiline = {"\n", "\r"}
-        return {
-            StringType.SLB: escaped_in_basic | {'"'},
-            StringType.MLB: (escaped_in_basic | {'"""'}) - allowed_in_multiline,
-            StringType.SLL: (),
-            StringType.MLL: (),
-        }[self]
+        pass
 
     @property
     def invalid_sequences(self) -> Collection[str]:
         # https://toml.io/en/v1.0.0#string
-        forbidden_in_literal = CONTROL_CHARS - {"\t"}
-        allowed_in_multiline = {"\n", "\r"}
-        return {
-            StringType.SLB: (),
-            StringType.MLB: (),
-            StringType.SLL: forbidden_in_literal | {"'"},
-            StringType.MLL: (forbidden_in_literal | {"'''"}) - allowed_in_multiline,
-        }[self]
+        pass
 
     @property
     def unit(self) -> str:
-        return self.value[0]
+        pass
 
     def is_basic(self) -> bool:
         return self in {StringType.SLB, StringType.MLB}
 
     def is_literal(self) -> bool:
-        return self in {StringType.SLL, StringType.MLL}
+        pass
 
     def is_singleline(self) -> bool:
         return self in {StringType.SLB, StringType.SLL}
@@ -428,7 +414,7 @@ class SingleKey(Key):
     @property
     def delimiter(self) -> str:
         """The delimiter: double quote/single quote/none"""
-        return self.t.value
+        pass
 
     def is_bare(self) -> bool:
         """Check if the key is bare"""
@@ -478,7 +464,7 @@ class Item:
     @property
     def trivia(self) -> Trivia:
         """The trivia element associated with this item"""
-        return self._trivia
+        pass
 
     @property
     def discriminant(self) -> int:
@@ -510,12 +496,7 @@ class Item:
 
     def indent(self, indent: int) -> Item:
         """Indent this item with given number of spaces"""
-        if self._trivia.indent.startswith("\n"):
-            self._trivia.indent = "\n" + " " * indent
-        else:
-            self._trivia.indent = " " * indent
-
-        return self
+        pass
 
     def is_boolean(self) -> bool:
         return isinstance(self, Bool)
@@ -524,10 +505,10 @@ class Item:
         return isinstance(self, Table)
 
     def is_inline_table(self) -> bool:
-        return isinstance(self, InlineTable)
+        pass
 
     def is_aot(self) -> bool:
-        return isinstance(self, AoT)
+        pass
 
     def _getstate(self, protocol: int = 3) -> tuple[object, ...]:
         return (self._trivia,)
@@ -559,7 +540,7 @@ class Whitespace(Item):
 
     @property
     def s(self) -> str:
-        return self._s
+        pass
 
     @property
     def value(self) -> str:
@@ -572,7 +553,7 @@ class Whitespace(Item):
 
     @property
     def discriminant(self) -> int:
-        return 0
+        pass
 
     def is_fixed(self) -> bool:
         """If the whitespace is fixed, it can't be merged or discarded from the output."""
@@ -595,7 +576,7 @@ class Comment(Item):
 
     @property
     def discriminant(self) -> int:
-        return 1
+        pass
 
     def as_string(self) -> str:
         return (
@@ -633,7 +614,7 @@ class Integer(Item, _CustomInt):
 
     @property
     def discriminant(self) -> int:
-        return 2
+        pass
 
     @property
     def value(self) -> int:
@@ -653,7 +634,7 @@ class Integer(Item, _CustomInt):
     def _getstate(self, protocol: int = 3) -> tuple[int, Trivia, str]:
         return int(self), self._trivia, self._raw
 
-    # int methods — explicit typed wrappers
+    # int methods â€” explicit typed wrappers
     def __abs__(self) -> Integer:
         return self._new(int.__abs__(self))
 
@@ -856,7 +837,7 @@ class Float(Item, _CustomFloat):
 
     @property
     def discriminant(self) -> int:
-        return 3
+        pass
 
     @property
     def value(self) -> float:
@@ -877,7 +858,7 @@ class Float(Item, _CustomFloat):
     def _getstate(self, protocol: int = 3) -> tuple[float, Trivia, str]:
         return float(self), self._trivia, self._raw
 
-    # float methods — explicit typed wrappers
+    # float methods â€” explicit typed wrappers
     def __abs__(self) -> Float:
         return self._new(float.__abs__(self))
 
@@ -999,7 +980,7 @@ class Bool(Item):
 
     @property
     def discriminant(self) -> int:
-        return 4
+        pass
 
     @property
     def value(self) -> bool:
@@ -1096,7 +1077,7 @@ class DateTime(Item, datetime):
 
     @property
     def discriminant(self) -> int:
-        return 5
+        pass
 
     @property
     def value(self) -> datetime:
@@ -1152,10 +1133,7 @@ class DateTime(Item, datetime):
         return self._new(super().replace(*args, **kwargs))  # type: ignore[arg-type]
 
     def astimezone(self, tz: tzinfo) -> DateTime:  # type: ignore[override]
-        result = super().astimezone(tz)
-        if PY38:
-            return result
-        return self._new(result)
+        pass
 
     def _new(self, result: datetime) -> DateTime:
         raw = result.isoformat()
@@ -1223,7 +1201,7 @@ class Date(Item, date):
 
     @property
     def discriminant(self) -> int:
-        return 6
+        pass
 
     @property
     def value(self) -> date:
@@ -1306,7 +1284,7 @@ class Time(Item, time):
 
     @property
     def discriminant(self) -> int:
-        return 7
+        pass
 
     @property
     def value(self) -> time:
@@ -1401,33 +1379,7 @@ class Array(Item, _CustomList):  # type: ignore[type-arg]
 
     def _group_values(self, value: list[Item]) -> list[_ArrayItemGroup]:
         """Group the values into (indent, value, comma, comment) tuples"""
-        groups = []
-        this_group = _ArrayItemGroup()
-        start_new_group = False
-        for item in value:
-            if isinstance(item, Whitespace):
-                if "," not in item.s or start_new_group:
-                    groups.append(this_group)
-                    this_group = _ArrayItemGroup(indent=item)
-                    start_new_group = False
-                else:
-                    if this_group.value is None:
-                        # when comma is met and no value is provided, add a dummy Null
-                        this_group.value = Null()
-                    this_group.comma = item
-            elif isinstance(item, Comment):
-                if this_group.value is None:
-                    this_group.value = Null()
-                this_group.comment = item
-                # Comments are the last item in a group.
-                start_new_group = True
-            elif this_group.value is None:
-                this_group.value = item
-            else:
-                groups.append(this_group)
-                this_group = _ArrayItemGroup(value=item)
-        groups.append(this_group)
-        return [group for group in groups if group]
+        pass
 
     def unwrap(self) -> list[Any]:
         unwrapped = []
@@ -1440,7 +1392,7 @@ class Array(Item, _CustomList):  # type: ignore[type-arg]
 
     @property
     def discriminant(self) -> int:
-        return 8
+        pass
 
     @property
     def value(self) -> list[Item]:
@@ -1465,9 +1417,7 @@ class Array(Item, _CustomList):  # type: ignore[type-arg]
             3,
         ]
         """
-        self._multiline = multiline
-
-        return self
+        pass
 
     def as_string(self) -> str:
         if not self._multiline or not self._value:
@@ -1521,57 +1471,7 @@ class Array(Item, _CustomList):  # type: ignore[type-arg]
             4, 5, 6,
         ]
         """
-        new_values: list[Item] = []
-        first_indent = f"\n{indent}" if newline else indent
-        if first_indent:
-            new_values.append(Whitespace(first_indent))
-        whitespace = ""
-        data_values = []
-        for i, el in enumerate(items):
-            it = item(el, _parent=self)
-            if isinstance(it, Comment) or (add_comma and isinstance(el, Whitespace)):
-                raise ValueError(f"item type {type(it)} is not allowed in add_line")
-            if not isinstance(it, Whitespace):
-                if whitespace:
-                    new_values.append(Whitespace(whitespace))
-                    whitespace = ""
-                new_values.append(it)
-                data_values.append(it.value)
-                if add_comma:
-                    new_values.append(Whitespace(","))
-                    if i != len(items) - 1:
-                        new_values.append(Whitespace(" "))
-            elif "," not in it.s:
-                whitespace += it.s
-            else:
-                new_values.append(it)
-        if whitespace:
-            new_values.append(Whitespace(whitespace))
-        if comment:
-            indent = " " if items else ""
-            new_values.append(
-                Comment(Trivia(indent=indent, comment=f"# {comment}", trail=""))
-            )
-        list.extend(self, data_values)
-        if len(self._value) > 0:
-            last_item = self._value[-1]
-            last_value_item = next(
-                (
-                    v
-                    for v in self._value[::-1]
-                    if v.value is not None and not isinstance(v.value, Null)
-                ),
-                None,
-            )
-            if last_value_item is not None:
-                last_value_item.comma = Whitespace(",")
-            if last_item.is_whitespace():
-                self._value[-1:-1] = self._group_values(new_values)
-            else:
-                self._value.extend(self._group_values(new_values))
-        else:
-            self._value.extend(self._group_values(new_values))
-        self._reindex()
+        pass
 
     def clear(self) -> None:
         """Clear the array."""
@@ -1794,8 +1694,7 @@ class AbstractTable(Item, _CustomDict):  # type: ignore[type-arg]
         return self._value.item(key)
 
     def setdefault(self, key: Key | str, default: Any) -> Any:  # type: ignore[override]
-        super().setdefault(key, default)
-        return self[key]
+        pass
 
     def __str__(self) -> str:
         return str(self.value)
@@ -1867,7 +1766,7 @@ class Table(AbstractTable):
 
     @property
     def discriminant(self) -> int:
-        return 9
+        pass
 
     def __copy__(self) -> Table:
         return type(self)(
@@ -1960,19 +1859,7 @@ class Table(AbstractTable):
 
     def indent(self, indent: int) -> Table:
         """Indent the table with given number of spaces."""
-        super().indent(indent)
-
-        m = re.match("(?s)^[^ ]*([ ]+).*$", self._trivia.indent)
-        if not m:
-            indent_str = ""
-        else:
-            indent_str = m.group(1)
-
-        for _, item in self._value.body:
-            if not isinstance(item, Whitespace):
-                item.trivia.indent = indent_str + item.trivia.indent
-
-        return self
+        pass
 
     def invalidate_display_name(self) -> None:
         """Call ``invalidate_display_name`` on the contained tables"""
@@ -2009,7 +1896,7 @@ class InlineTable(AbstractTable):
 
     @property
     def discriminant(self) -> int:
-        return 10
+        pass
 
     def append(self, key: Key | str | None, _item: Any) -> InlineTable:
         """
@@ -2134,7 +2021,7 @@ class String(str, Item):  # type: ignore[misc]
 
     @property
     def discriminant(self) -> int:
-        return 11
+        pass
 
     @property
     def value(self) -> str:
@@ -2145,7 +2032,7 @@ class String(str, Item):  # type: ignore[misc]
 
     @property
     def type(self) -> StringType:
-        return self._t
+        pass
 
     def __add__(self, other: str) -> String:
         result = super().__add__(other)
@@ -2203,11 +2090,11 @@ class AoT(Item, _CustomList):  # type: ignore[type-arg]
 
     @property
     def body(self) -> list[Table]:
-        return self._body
+        pass
 
     @property
     def discriminant(self) -> int:
-        return 12
+        pass
 
     @property
     def value(self) -> list[dict[str, Any]]:
@@ -2295,7 +2182,7 @@ class Null(Item):
 
     @property
     def discriminant(self) -> int:
-        return -1
+        pass
 
     @property
     def value(self) -> None:
