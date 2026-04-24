@@ -1,32 +1,10 @@
 from __future__ import annotations
-
 from typing import TYPE_CHECKING
 from typing import Any
 from typing import TypeVar
-
-
-WT = TypeVar("WT", bound="WrapperType")
-
-__all__ = [
-    "_CustomDict",
-    "_CustomFloat",
-    "_CustomInt",
-    "_CustomList",
-    "wrap_method",
-]
-
-if TYPE_CHECKING:  # pragma: no cover
-    # Define _CustomList and _CustomDict as a workaround for:
-    # https://github.com/python/mypy/issues/11427
-    #
-    # According to this issue, the typeshed contains a "lie"
-    # (it adds MutableSequence to the ancestry of list and MutableMapping to
-    # the ancestry of dict) which completely messes with the type inference for
-    # Table, InlineTable, Array and Container.
-    #
-    # Importing from builtins is preferred over simple assignment, see issues:
-    # https://github.com/python/mypy/issues/8715
-    # https://github.com/python/mypy/issues/10068
+WT = TypeVar('WT', bound='WrapperType')
+__all__ = ['_CustomDict', '_CustomFloat', '_CustomInt', '_CustomList', 'wrap_method']
+if TYPE_CHECKING:
     from builtins import dict as _CustomDict
     from builtins import float as _CustomFloat
     from builtins import int as _CustomInt
@@ -35,12 +13,12 @@ if TYPE_CHECKING:  # pragma: no cover
     from typing import Concatenate
     from typing import ParamSpec
     from typing import Protocol
-
-    P = ParamSpec("P")
+    P = ParamSpec('P')
 
     class WrapperType(Protocol):
-        def _new(self: WT, value: Any) -> WT: ...
 
+        def _new(self: WT, value: Any) -> WT:
+            pass
 else:
     from collections.abc import MutableMapping
     from collections.abc import MutableSequence
@@ -77,8 +55,5 @@ else:
     class _CustomFloat(Real, float):
         """Adds Real mixin while pretending to be a builtin float"""
 
-
-def wrap_method(
-    original_method: Callable[Concatenate[WT, P], Any],
-) -> Callable[Concatenate[WT, P], Any]:
+def wrap_method(original_method: Callable[Concatenate[WT, P], Any]) -> Callable[Concatenate[WT, P], Any]:
     pass

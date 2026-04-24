@@ -1,15 +1,12 @@
 from __future__ import annotations
-
 import contextlib
 import datetime as _datetime
-
 from collections.abc import Iterable
 from collections.abc import Mapping
 from typing import IO
 from typing import TYPE_CHECKING
 from typing import Any
 from typing import TypeVar
-
 from tomlkit._utils import parse_rfc3339
 from tomlkit.container import Container
 from tomlkit.exceptions import UnexpectedCharError
@@ -36,13 +33,9 @@ from tomlkit.items import Whitespace
 from tomlkit.items import item as item
 from tomlkit.parser import Parser
 from tomlkit.toml_document import TOMLDocument as TOMLDocument
-
-
 if TYPE_CHECKING:
     from tomlkit.items import Encoder
-
-    E = TypeVar("E", bound=Encoder)
-
+    E = TypeVar('E', bound=Encoder)
 
 def loads(string: str | bytes) -> TOMLDocument:
     """
@@ -50,28 +43,21 @@ def loads(string: str | bytes) -> TOMLDocument:
 
     Alias for parse().
     """
-    return parse(string)
+    pass
 
-
-def dumps(data: Mapping[str, Any], sort_keys: bool = False) -> str:
+def dumps(data: Mapping[str, Any], sort_keys: bool=False) -> str:
     """
     Dumps a TOMLDocument into a string.
     """
-    if isinstance(data, (Table, InlineTable, Container)):
-        return data.as_string()
-
-    table: Table = item(dict(data), _sort_keys=sort_keys)
-    return table.as_string()
-
+    pass
 
 def load(fp: IO[str] | IO[bytes]) -> TOMLDocument:
     """
     Load toml document from a file-like object.
     """
-    return parse(fp.read())
+    pass
 
-
-def dump(data: Mapping[str, Any], fp: IO[str], *, sort_keys: bool = False) -> None:
+def dump(data: Mapping[str, Any], fp: IO[str], *, sort_keys: bool=False) -> None:
     """
     Dump a TOMLDocument into a writable file stream.
 
@@ -83,46 +69,33 @@ def dump(data: Mapping[str, Any], fp: IO[str], *, sort_keys: bool = False) -> No
     >>> with open("output.toml", "w") as fp:
     ...     tomlkit.dump(data, fp)
     """
-    fp.write(dumps(data, sort_keys=sort_keys))
-
+    pass
 
 def parse(string: str | bytes) -> TOMLDocument:
     """
     Parses a string or bytes into a TOMLDocument.
     """
-    return Parser(string).parse()
-
+    pass
 
 def document() -> TOMLDocument:
     """
     Returns a new TOMLDocument instance.
     """
-    return TOMLDocument()
+    pass
 
-
-# Items
 def integer(raw: str | int) -> Integer:
     """Create an integer item from a number or string."""
-    return item(int(raw))
-
+    pass
 
 def float_(raw: str | float) -> Float:
     """Create an float item from a number or string."""
-    return item(float(raw))
-
+    pass
 
 def boolean(raw: str | bool) -> Bool:
     """Turn `true` or `false` into a boolean item."""
-    return item(raw == "true" if isinstance(raw, str) else raw)
+    pass
 
-
-def string(
-    raw: str,
-    *,
-    literal: bool = False,
-    multiline: bool = False,
-    escape: bool = True,
-) -> String:
+def string(raw: str, *, literal: bool=False, multiline: bool=False, escape: bool=True) -> String:
     """Create a string item.
 
     By default, this function will create *single line basic* strings, but
@@ -136,38 +109,21 @@ def string(
     Please note that, if you disable escaping, you will have to make sure that
     the given strings don't contain any forbidden character or sequence.
     """
-    type_ = _StringType.select(literal, multiline)
-    return String.from_raw(raw, type_, escape)
-
+    pass
 
 def date(raw: str) -> Date:
     """Create a TOML date."""
-    value = parse_rfc3339(raw)
-    if not isinstance(value, _datetime.date):
-        raise ValueError("date() only accepts date strings.")
-
-    return item(value)
-
+    pass
 
 def time(raw: str) -> Time:
     """Create a TOML time."""
-    value = parse_rfc3339(raw)
-    if not isinstance(value, _datetime.time):
-        raise ValueError("time() only accepts time strings.")
-
-    return item(value)
-
+    pass
 
 def datetime(raw: str) -> DateTime:
     """Create a TOML datetime."""
-    value = parse_rfc3339(raw)
-    if not isinstance(value, _datetime.datetime):
-        raise ValueError("datetime() only accepts datetime strings.")
+    pass
 
-    return item(value)
-
-
-def array(raw: str = "[]") -> Array:
+def array(raw: str='[]') -> Array:
     """Create an array item for its string representation.
 
     :Example:
@@ -179,13 +135,9 @@ def array(raw: str = "[]") -> Array:
     >>> a
     [1, 2, 3]
     """
-    v = value(raw)
-    if not isinstance(v, Array):
-        raise ValueError(f"Expected an array, got {type(v)}")
-    return v
+    pass
 
-
-def table(is_super_table: bool | None = None) -> Table:
+def table(is_super_table: bool | None=None) -> Table:
     """Create an empty table.
 
     :param is_super_table: if true, the table is a super table
@@ -202,8 +154,7 @@ def table(is_super_table: bool | None = None) -> Table:
     [foo.bar]
     x = 1
     """
-    return Table(Container(), Trivia(), False, is_super_table)
-
+    pass
 
 def inline_table() -> InlineTable:
     """Create an inline table.
@@ -215,8 +166,7 @@ def inline_table() -> InlineTable:
     >>> print(table.as_string())
     {x = 1, y = 2}
     """
-    return InlineTable(Container(), Trivia(), new=True)
-
+    pass
 
 def aot() -> AoT:
     """Create an array of table.
@@ -231,8 +181,7 @@ def aot() -> AoT:
     [[foo]]
     x = 1
     """
-    return AoT([])
-
+    pass
 
 def key(k: str | Iterable[str]) -> Key:
     """Create a key from a string. When a list of string is given,
@@ -247,10 +196,7 @@ def key(k: str | Iterable[str]) -> Key:
     foo = 1
     bar.baz = 2
     """
-    if isinstance(k, str):
-        return SingleKey(k)
-    return DottedKey([SingleKey(_k) for _k in k])
-
+    pass
 
 def value(raw: str) -> _Item:
     """Parse a simple value from a string.
@@ -264,12 +210,7 @@ def value(raw: str) -> _Item:
     >>> value("[1, 2, 3]")
     [1, 2, 3]
     """
-    parser = Parser(raw)
-    v = parser._parse_value()
-    if not parser.end():
-        raise parser.parse_error(UnexpectedCharError, char=parser._current)
-    return v
-
+    pass
 
 def key_value(src: str) -> tuple[Key, _Item]:
     """Parse a key-value pair from a string.
@@ -279,23 +220,19 @@ def key_value(src: str) -> tuple[Key, _Item]:
     >>> key_value("foo = 1")
     (Key('foo'), 1)
     """
-    return Parser(src)._parse_key_value()
-
+    pass
 
 def ws(src: str) -> Whitespace:
     """Create a whitespace from a string."""
-    return Whitespace(src, fixed=True)
-
+    pass
 
 def nl() -> Whitespace:
     """Create a newline item."""
-    return ws("\n")
-
+    pass
 
 def comment(string: str) -> Comment:
     """Create a comment item."""
-    return Comment(Trivia(comment_ws="  ", comment="# " + string))
-
+    pass
 
 def register_encoder(encoder: E) -> E:
     """Add a custom encoder, which should be a function that will be called
@@ -314,11 +251,8 @@ def register_encoder(encoder: E) -> E:
                 return tbl
             raise ConvertError("Not a CustomDict")
     """
-    CUSTOM_ENCODERS.append(encoder)
-    return encoder
-
+    pass
 
 def unregister_encoder(encoder: Encoder) -> None:
     """Unregister a custom encoder."""
-    with contextlib.suppress(ValueError):
-        CUSTOM_ENCODERS.remove(encoder)
+    pass

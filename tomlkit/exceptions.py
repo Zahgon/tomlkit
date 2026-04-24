@@ -1,11 +1,8 @@
 from __future__ import annotations
-
 from collections.abc import Collection
-
 
 class TOMLKitError(Exception):
     pass
-
 
 class ParseError(ValueError, TOMLKitError):
     """
@@ -14,14 +11,8 @@ class ParseError(ValueError, TOMLKitError):
     location within the line where the error was encountered.
     """
 
-    def __init__(self, line: int, col: int, message: str | None = None) -> None:
-        self._line = line
-        self._col = col
-
-        if message is None:
-            message = "TOML parse error"
-
-        super().__init__(f"{message} at line {self._line} col {self._col}")
+    def __init__(self, line: int, col: int, message: str | None=None) -> None:
+        pass
 
     @property
     def line(self) -> int:
@@ -31,17 +22,14 @@ class ParseError(ValueError, TOMLKitError):
     def col(self) -> int:
         pass
 
-
 class MixedArrayTypesError(ParseError):
     """
     An array was found that had two or more element types.
     """
 
     def __init__(self, line: int, col: int) -> None:
-        message = "Mixed types found in array"
-
+        message = 'Mixed types found in array'
         super().__init__(line, col, message=message)
-
 
 class InvalidNumberError(ParseError):
     """
@@ -49,10 +37,8 @@ class InvalidNumberError(ParseError):
     """
 
     def __init__(self, line: int, col: int) -> None:
-        message = "Invalid number"
-
+        message = 'Invalid number'
         super().__init__(line, col, message=message)
-
 
 class InvalidDateTimeError(ParseError):
     """
@@ -60,10 +46,8 @@ class InvalidDateTimeError(ParseError):
     """
 
     def __init__(self, line: int, col: int) -> None:
-        message = "Invalid datetime"
-
+        message = 'Invalid datetime'
         super().__init__(line, col, message=message)
-
 
 class InvalidDateError(ParseError):
     """
@@ -71,10 +55,8 @@ class InvalidDateError(ParseError):
     """
 
     def __init__(self, line: int, col: int) -> None:
-        message = "Invalid date"
-
+        message = 'Invalid date'
         super().__init__(line, col, message=message)
-
 
 class InvalidTimeError(ParseError):
     """
@@ -82,10 +64,8 @@ class InvalidTimeError(ParseError):
     """
 
     def __init__(self, line: int, col: int) -> None:
-        message = "Invalid time"
-
+        message = 'Invalid time'
         super().__init__(line, col, message=message)
-
 
 class InvalidNumberOrDateError(ParseError):
     """
@@ -93,10 +73,8 @@ class InvalidNumberOrDateError(ParseError):
     """
 
     def __init__(self, line: int, col: int) -> None:
-        message = "Invalid number or date format"
-
+        message = 'Invalid number or date format'
         super().__init__(line, col, message=message)
-
 
 class InvalidUnicodeValueError(ParseError):
     """
@@ -104,10 +82,8 @@ class InvalidUnicodeValueError(ParseError):
     """
 
     def __init__(self, line: int, col: int) -> None:
-        message = "Invalid unicode value"
-
+        message = 'Invalid unicode value'
         super().__init__(line, col, message=message)
-
 
 class UnexpectedCharError(ParseError):
     """
@@ -115,10 +91,8 @@ class UnexpectedCharError(ParseError):
     """
 
     def __init__(self, line: int, col: int, char: str) -> None:
-        message = f"Unexpected character: {char!r}"
-
+        message = f'Unexpected character: {char!r}'
         super().__init__(line, col, message=message)
-
 
 class EmptyKeyError(ParseError):
     """
@@ -126,10 +100,8 @@ class EmptyKeyError(ParseError):
     """
 
     def __init__(self, line: int, col: int) -> None:
-        message = "Empty key"
-
+        message = 'Empty key'
         super().__init__(line, col, message=message)
-
 
 class EmptyTableNameError(ParseError):
     """
@@ -137,10 +109,8 @@ class EmptyTableNameError(ParseError):
     """
 
     def __init__(self, line: int, col: int) -> None:
-        message = "Empty table name"
-
+        message = 'Empty table name'
         super().__init__(line, col, message=message)
-
 
 class InvalidCharInStringError(ParseError):
     """
@@ -148,10 +118,8 @@ class InvalidCharInStringError(ParseError):
     """
 
     def __init__(self, line: int, col: int, char: str) -> None:
-        message = f"Invalid character {char!r} in string"
-
+        message = f'Invalid character {char!r} in string'
         super().__init__(line, col, message=message)
-
 
 class UnexpectedEofError(ParseError):
     """
@@ -159,23 +127,16 @@ class UnexpectedEofError(ParseError):
     """
 
     def __init__(self, line: int, col: int) -> None:
-        message = "Unexpected end of file"
-
+        message = 'Unexpected end of file'
         super().__init__(line, col, message=message)
-
 
 class InternalParserError(ParseError):
     """
     An error that indicates a bug in the parser.
     """
 
-    def __init__(self, line: int, col: int, message: str | None = None) -> None:
-        msg = "Internal parser error"
-        if message:
-            msg += f" ({message})"
-
-        super().__init__(line, col, message=msg)
-
+    def __init__(self, line: int, col: int, message: str | None=None) -> None:
+        pass
 
 class NonExistentKey(KeyError, TOMLKitError):
     """
@@ -184,9 +145,7 @@ class NonExistentKey(KeyError, TOMLKitError):
 
     def __init__(self, key: object) -> None:
         message = f'Key "{key}" does not exist.'
-
         super().__init__(message)
-
 
 class KeyAlreadyPresent(TOMLKitError):
     """
@@ -194,38 +153,20 @@ class KeyAlreadyPresent(TOMLKitError):
     """
 
     def __init__(self, key: object) -> None:
-        key = getattr(key, "key", key)
+        key = getattr(key, 'key', key)
         message = f'Key "{key}" already exists.'
-
         super().__init__(message)
 
-
 class InvalidControlChar(ParseError):
+
     def __init__(self, line: int, col: int, char: int, type: str) -> None:
-        display_code = "\\u00"
-
-        if char < 16:
-            display_code += "0"
-
-        display_code += hex(char)[2:]
-
-        message = (
-            "Control characters (codes less than 0x1f and 0x7f)"
-            f" are not allowed in {type}, "
-            f"use {display_code} instead"
-        )
-
-        super().__init__(line, col, message=message)
-
+        pass
 
 class InvalidStringError(ValueError, TOMLKitError):
+
     def __init__(self, value: str, invalid_sequences: Collection[str], delimiter: str):
         repr_ = repr(value)[1:-1]
-        super().__init__(
-            f"Invalid string: {delimiter}{repr_}{delimiter}. "
-            f"The character sequences {invalid_sequences} are invalid."
-        )
-
+        super().__init__(f'Invalid string: {delimiter}{repr_}{delimiter}. The character sequences {invalid_sequences} are invalid.')
 
 class ConvertError(TypeError, ValueError, TOMLKitError):
     """Raised when item() fails to convert a value.
